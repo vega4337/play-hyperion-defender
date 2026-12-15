@@ -449,67 +449,6 @@ i[data-i] {
     padding: 5px 10px;
   }
 }
-@media (pointer: coarse), (max-width: 610px) {
-  #arena {
-    justify-content: center;
-  }
-  .touchbar {
-    display: flex;
-    width: min(96vw, 580px);
-    justify-content: space-between;
-    align-items: center;
-    padding: 8px 0;
-    color: #9aaca5;
-  }
-  .touchbar button {
-    color: #e6e6d8;
-    padding: 10px;
-    font: 700 14px var(--head);
-    border: 1px solid #53605e;
-    background: #1b2526;
-  }
-  .flightlayout {
-    flex: 0;
-  }
-  .flightTop {
-    margin-bottom: 5px;
-  }
-  #viewport {
-    width: min(100vw, calc((100dvh - 109px) * 0.818182));
-  }
-}
-@media (max-height: 520px) and (orientation: landscape) {
-  .flightTop {
-    height: 30px;
-  }
-  .flightTop .square {
-    width: 25px;
-    height: 25px;
-  }
-  .touchbar {
-    position: absolute;
-    right: 4%;
-    bottom: 18%;
-    width: 100px;
-    flex-direction: column;
-    gap: 8px;
-  }
-  .touchbar span {
-    display: none;
-  }
-  #viewport {
-    width: min(65vw, calc((100dvh - 38px) * 0.818182));
-  }
-  .aside {
-    display: none;
-  }
-  .flightlayout {
-    display: flex;
-  }
-  .dialog {
-    max-height: 95dvh;
-  }
-}
 @media (prefers-reduced-motion: reduce) {
   * {
     scroll-behavior: auto !important;
@@ -1247,6 +1186,238 @@ h1 strong {
     font-size: clamp(65px, 13vh, 82px);
   }
 }
+/* Keep both thumbs outside the playfield, including on short phones. */
+#arena.touch-mode {
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --controls-height: clamp(160px, 23dvh, 204px);
+  --safe-height: calc(100dvh - var(--safe-top) - var(--safe-bottom));
+  --header-height: 48px;
+  --play-height: calc(
+    var(--safe-height) - var(--header-height) - var(--controls-height)
+  );
+  position: relative;
+  height: 100dvh;
+  padding: var(--safe-top) 0 var(--safe-bottom);
+  overflow: hidden;
+  overscroll-behavior: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.touch-mode .aside {
+  display: none;
+}
+.touch-mode .flightTop {
+  flex: 0 0 var(--header-height);
+  padding-left: max(12px, env(safe-area-inset-left));
+  padding-right: max(12px, env(safe-area-inset-right));
+}
+.touch-mode .flightlayout {
+  flex: 1;
+  grid-template-columns: auto;
+  min-height: 0;
+}
+.touch-mode #viewport {
+  width: min(100vw, calc(var(--play-height) * 0.81818));
+}
+.touch-mode .touchbar {
+  --stick: clamp(94px, 31vw, 142px);
+  --fire: clamp(80px, 25vw, 110px);
+  flex: 0 0 var(--controls-height);
+  width: min(100%, 600px);
+  padding: 0 clamp(9px, 4vw, 24px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-top: 1px solid #627ba742;
+  background: linear-gradient(#0d172bd9, #060b16c9);
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+}
+#touchStick {
+  position: relative;
+  border-radius: 50%;
+  width: var(--stick);
+  height: var(--stick);
+  display: grid;
+  place-items: center;
+  touch-action: none;
+  background: radial-gradient(
+    circle,
+    #233954 0 39%,
+    #0c1628 40% 65%,
+    #1b3048 66%
+  );
+  border: 1px solid #708ba8;
+  box-shadow:
+    0 0 0 4px #0e1a2c,
+    inset 0 0 14px #040b1a;
+}
+#touchStick.held {
+  border-color: var(--mint);
+}
+#touchStick svg {
+  width: 96%;
+  height: 96%;
+  position: absolute;
+  fill: #a0bfd8;
+  pointer-events: none;
+}
+#stickCap {
+  width: 44%;
+  height: 44%;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(
+    circle at 44% 32%,
+    #587590,
+    #213a55 64%,
+    #142337 70%
+  );
+  border: 2px solid #9dc8df;
+  box-shadow:
+    0 4px 9px #010613ad,
+    inset 0 0 0 4px #182c415e;
+  transition: transform 0.1s ease-out;
+}
+.held #stickCap {
+  transition: none;
+  border-color: var(--mint);
+}
+#touchFire {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 3px;
+  width: var(--fire);
+  height: var(--fire);
+  padding: 0;
+  font: 800 21px/1 var(--head);
+  letter-spacing: 1.5px;
+  color: #21121a;
+  border-radius: 50%;
+  border: 2px solid #ffad7c;
+  background: linear-gradient(165deg, #ff9761, #ff633c);
+  box-shadow:
+    0 0 0 4px #141829,
+    0 0 0 5px #cd6a47,
+    0 0 23px #fa5d342e,
+    inset 0 -5px 0 #78281850;
+}
+#touchFire svg {
+  width: 25px;
+  height: 25px;
+}
+#touchFire.held {
+  background: #ffbd87;
+  box-shadow:
+    0 0 0 4px #281818,
+    0 0 0 6px #ff8250,
+    0 0 28px #ff653760,
+    inset 0 4px 10px #d95028;
+  transform: scale(0.96);
+}
+.touchPowers {
+  display: grid;
+  width: clamp(90px, 26vw, 122px);
+  gap: 6px;
+}
+.touchPowers button {
+  padding: 0 2px;
+  height: 44px;
+  border: 1px solid #627ba7;
+  border-radius: 8px;
+  color: #c7def4;
+  background: linear-gradient(#203550, #122037);
+  font: 700 14px var(--head);
+  letter-spacing: 0.6px;
+  white-space: nowrap;
+}
+#touchSkill {
+  color: #dfc8ff;
+  border-color: #8471ad;
+}
+#touchNova {
+  color: #94ecda;
+  border-color: #498e83;
+}
+.touchPowers button:active {
+  background: #415a79;
+}
+@media (orientation: landscape) {
+  #arena.touch-mode {
+    --header-height: 42px;
+    --controls-height: 0px;
+    --rail: min(25vw, 205px);
+  }
+  .touch-mode #viewport {
+    width: min(
+      calc(100vw - var(--rail) * 2),
+      calc(var(--play-height) * 0.81818)
+    );
+  }
+  .touch-mode .touchbar {
+    --stick: min(20vw, 36dvh, 145px);
+    --fire: min(16vw, 25dvh, 106px);
+    position: absolute;
+    inset: calc(var(--header-height) + var(--safe-top)) 0 var(--safe-bottom);
+    width: 100%;
+    background: none;
+    pointer-events: none;
+    border: none;
+  }
+  #touchStick,
+  #touchFire,
+  .touchPowers {
+    position: absolute;
+    pointer-events: auto;
+    bottom: 10%;
+  }
+  #touchStick {
+    left: calc((var(--rail) - var(--stick)) / 2);
+  }
+  #touchFire {
+    right: calc((var(--rail) - var(--fire)) / 2);
+  }
+  .touchPowers {
+    width: min(19vw, 118px);
+    right: calc((var(--rail) - min(19vw, 118px)) / 2);
+    bottom: calc(10% + var(--fire) + 13px);
+    gap: 5px;
+  }
+  .touchPowers button {
+    height: min(44px, 12dvh);
+  }
+  .touch-mode #viewport .bottomhud {
+    gap: 5px;
+    padding: 4px;
+  }
+  .touch-mode #viewport .bottomhud small {
+    font-size: 8px;
+    letter-spacing: 0.3px;
+  }
+  .touch-mode #viewport .gamehud {
+    padding: 4px 8px;
+  }
+  .touch-mode #viewport .gamehud b {
+    font-size: 16px;
+  }
+  .touch-mode #bossHud {
+    top: 31px;
+  }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .dialog {
+    max-height: 95dvh;
+  }
+  #arena:not(.touch-mode) .aside {
+    display: none;
+  }
+  #arena:not(.touch-mode) .flightlayout {
+    display: flex;
+  }
+}
 
     </style>
   </head>
@@ -1388,10 +1559,28 @@ h1 strong {
           <div class="micro" id="dashText">DASH READY</div>
         </aside>
       </div>
-      <div class="touchbar">
-        <button id="touchDash">PHASE DASH</button
-        ><button id="touchSkill">SKILL</button
-        ><button id="touchNova">NOVA</button>
+      <div
+        class="touchbar"
+        id="touchControls"
+        role="group"
+        aria-label="Touch controls"
+      >
+        <div id="touchStick" role="group" aria-label="Drag to steer">
+          <svg viewBox="0 0 100 100" aria-hidden="true">
+            <path
+              d="M50 5l-6 8h12z M50 95l-6-8h12z M5 50l8-6v12z M95 50l-8-6v12z"
+            />
+          </svg>
+          <div id="stickCap"></div>
+        </div>
+        <div class="touchPowers">
+          <button id="touchDash">PHASE DASH</button>
+          <button id="touchSkill">SKILL</button>
+          <button id="touchNova">NOVA</button>
+        </div>
+        <button id="touchFire" aria-label="Hold to fire" aria-pressed="false">
+          <i data-i="target"></i>FIRE
+        </button>
       </div>
     </section>
     <div id="scrim" hidden>
@@ -1877,6 +2066,7 @@ const profile = {
   rig: clamp(Math.floor(finite(saved.rig)), 0, 2),
   sound: saved.sound !== false,
   auto: saved.auto !== false,
+  touchAuto: saved.touchAuto === true,
   motion:
     saved.motion ?? !matchMedia("(prefers-reduced-motion: reduce)").matches,
   music: clamp(finite(saved.music, 0.7), 0, 1),
@@ -2178,7 +2368,7 @@ const rand = (a, b) => a + Math.random() * (b - a);
 const d2 = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 const field = $("field"),
   ctx = field.getContext("2d", { alpha: false });
-const coarsePointer = matchMedia("(pointer:coarse)");
+
 function beginRun(restore = false) {
   dismiss();
   sound.wake();
@@ -2252,8 +2442,7 @@ function beginRun(restore = false) {
     for (const k of shipFields) g.p[k] = checkpoint.ship[k];
   }
   initFlight(checkpoint);
-  keys.clear();
-  pointer = null;
+  clearInput();
   state = "play";
   $("deck").hidden = true;
   $("arena").hidden = false;
@@ -2819,6 +3008,7 @@ function dash() {
   ring(p.x, p.y, "#9fe9d8", 27, 0.25);
 }
 function movement() {
+  if (stickId !== null) return stickAxis;
   let p = g.p;
   if (!pointer && padAxis && (padAxis.x || padAxis.y)) {
     const n = Math.max(1, Math.hypot(padAxis.x, padAxis.y));
@@ -2866,18 +3056,15 @@ function stepPlayer(dt) {
   p.x = clamp(p.x, 19, W - 19);
   p.y = clamp(p.y, 82, H - 54);
   charge(dt * 1.22);
-  const touch = coarsePointer.matches;
-  if (
-    (keys.has("KeyZ") ||
-      keys.has("Space") ||
-      padFire ||
-      pointer ||
-      profile.auto ||
-      touch) &&
-    p.fire <= 0
-  )
-    fire();
-  if (p.drone && p.droneFire <= 0) {
+  const firing =
+    keys.has("KeyZ") ||
+    keys.has("Space") ||
+    padFire ||
+    pointer?.mouse ||
+    fireId !== null ||
+    (touchLayout.matches ? profile.touchAuto : profile.auto);
+  if (firing && p.fire <= 0) fire();
+  if (p.drone && p.droneFire <= 0 && (firing || !touchLayout.matches)) {
     for (let j = 0; j < p.drone; j++) {
       let pos = dronePos(j);
       shoot(pos.x, pos.y, 0, -350, 1.3, "drone");
@@ -3814,6 +4001,89 @@ window.addEventListener("gamepaddisconnected", () => {
   pause();
 });
 
+// Keep one pointer per control so either thumb can lift independently.
+const touchLayout = matchMedia(
+  "(any-pointer: coarse), (pointer: coarse), (max-width: 610px)",
+);
+const stick = $("touchStick");
+const fireButton = $("touchFire");
+let stickId = null,
+  fireId = null;
+let stickAxis = { x: 0, y: 0 };
+
+function centerStick() {
+  stickId = null;
+  stickAxis = { x: 0, y: 0 };
+  stick.classList.remove("held");
+  $("stickCap").style.transform = "";
+}
+function stopFiring() {
+  fireId = null;
+  fireButton.classList.remove("held");
+  fireButton.setAttribute("aria-pressed", "false");
+}
+function clearInput() {
+  keys.clear();
+  pointer = null;
+  centerStick();
+  stopFiring();
+}
+function updateLayout() {
+  clearInput();
+  $("arena").classList.toggle("touch-mode", touchLayout.matches);
+}
+touchLayout.addEventListener("change", updateLayout);
+window.addEventListener("orientationchange", clearInput);
+updateLayout();
+
+function steer(event) {
+  if (stickId !== event.pointerId) return;
+  const box = stick.getBoundingClientRect();
+  const x = event.clientX - box.left - box.width / 2;
+  const y = event.clientY - box.top - box.height / 2;
+  const radius = box.width * 0.31;
+  const distance = Math.hypot(x, y);
+  const amount = Math.min(1, distance / radius);
+  const speed = Math.max(0, (amount - 0.13) / 0.87);
+  const ux = x / (distance || 1),
+    uy = y / (distance || 1);
+  stickAxis = { x: ux * speed, y: uy * speed };
+  const offset = amount * radius;
+  $("stickCap").style.transform =
+    `translate(${ux * offset}px, ${uy * offset}px)`;
+}
+stick.addEventListener("pointerdown", (event) => {
+  if (state !== "play" || stickId !== null || event.button !== 0) return;
+  event.preventDefault();
+  stick.setPointerCapture(event.pointerId);
+  pointer = null;
+  stickId = event.pointerId;
+  stick.classList.add("held");
+  steer(event);
+});
+stick.addEventListener("pointermove", steer);
+fireButton.addEventListener("pointerdown", (event) => {
+  if (state !== "play" || fireId !== null || event.button !== 0) return;
+  event.preventDefault();
+  fireButton.setPointerCapture(event.pointerId);
+  fireId = event.pointerId;
+  fireButton.classList.add("held");
+  fireButton.setAttribute("aria-pressed", "true");
+  // A quick tap can begin and end between simulation frames.
+  if (g.p.fire <= 0) fire();
+});
+for (const end of ["pointerup", "pointercancel", "lostpointercapture"]) {
+  stick.addEventListener(end, (event) => {
+    if (event.pointerId === stickId) centerStick();
+  });
+  fireButton.addEventListener(end, (event) => {
+    if (event.pointerId === fireId) stopFiring();
+  });
+}
+$("touchControls").addEventListener("contextmenu", (event) =>
+  event.preventDefault(),
+);
+
 function deckCards() {
   const cards = $("modeCards");
   cards.innerHTML = modes
@@ -3932,7 +4202,9 @@ function settings() {
       )
       .join("") +
       [
-        ["auto", "Auto-fire"],
+        touchLayout.matches
+          ? ["touchAuto", "Touch auto-fire"]
+          : ["auto", "Auto-fire"],
         ["motion", "Camera movement & particles"],
         ["sound", "Master sound"],
       ]
@@ -4231,9 +4503,11 @@ function manual() {
             "</kbd></div>",
         )
         .join("") +
-      "<p>On touchscreens, drag anywhere in the field to steer. Your cannons fire automatically. With a mouse, hold and point to fly and fire.</p><p>Use E for your ship ability. Gold gates award points, add Nova charge and shorten your ability cooldown. Near misses charge Nova. Chain kills within three seconds for a score multiplier. Fly near a diamond to collect repairs, overdrive, or Nova charge.</p><p>Gamepad · Fly with the left stick. A fires, B dashes, X releases Nova, Y triggers your ship ability and Start pauses.</p><h3>COCKPIT SETTINGS</h3>" +
+      "<p>Steer with the left stick or drag on the playfield. Hold FIRE to shoot and lift to stop. Tap once for a single volley. With a mouse, hold and point to fly and fire.</p><p>Use E for your ship ability. Gold gates award points, add Nova charge and shorten your ability cooldown. Near misses charge Nova. Chain kills within three seconds for a score multiplier. Fly near a diamond to collect repairs, overdrive, or Nova charge.</p><p>Gamepad · Fly with the left stick. A fires, B dashes, X releases Nova, Y triggers your ship ability and Start pauses.</p><h3>COCKPIT SETTINGS</h3>" +
       [
-        ["auto", "Keyboard auto-fire", profile.auto],
+        touchLayout.matches
+          ? ["touchAuto", "Touch auto-fire", profile.touchAuto]
+          : ["auto", "Keyboard auto-fire", profile.auto],
         ["motion", "Camera shake & full particles", profile.motion],
         ["audio", "Sound & music", profile.sound],
       ]
@@ -4344,15 +4618,13 @@ function pauseMenu() {
 function pause() {
   if (state !== "play") return;
   state = "pause";
-  keys.clear();
-  pointer = null;
+  clearInput();
   pauseMenu();
 }
 function resume() {
   dismiss();
   state = "play";
-  keys.clear();
-  pointer = null;
+  clearInput();
   sound.wake();
   sound.reset();
 }
@@ -4360,8 +4632,7 @@ function toDeck() {
   dismiss();
   state = "deck";
   g = null;
-  keys.clear();
-  pointer = null;
+  clearInput();
   $("deck").hidden = false;
   $("arena").hidden = true;
   deckCards();
@@ -4370,8 +4641,7 @@ function toDeck() {
 }
 function upgradeScreen() {
   state = "refit";
-  pointer = null;
-  keys.clear();
+  clearInput();
   const order = [...upgradeList].filter(
     (u) => u.id !== "drone" || g.p.drone < 2,
   );
@@ -4436,8 +4706,7 @@ function finish(won, retired = false) {
   if (!g || g.recorded) return;
   g.recorded = true;
   state = "end";
-  pointer = null;
-  keys.clear();
+  clearInput();
   if (won) {
     g.score += Math.round((5000 + Math.ceil(g.p.hp) * 20) * g.rules.score);
     sound.fx("win");
@@ -4615,8 +4884,7 @@ window.addEventListener("keydown", (e) => {
 });
 window.addEventListener("keyup", (e) => keys.delete(e.code));
 window.addEventListener("blur", () => {
-  keys.clear();
-  pointer = null;
+  clearInput();
   pause();
 });
 document.addEventListener("visibilitychange", () => {
@@ -4630,12 +4898,13 @@ function point(e) {
   };
 }
 field.addEventListener("pointerdown", (e) => {
-  if (state !== "play" || pointer || e.button !== 0) return;
+  if (state !== "play" || pointer || stickId !== null || e.button !== 0) return;
   e.preventDefault();
   let v = point(e);
   field.setPointerCapture(e.pointerId);
   pointer = {
     id: e.pointerId,
+    mouse: e.pointerType === "mouse",
     x: v.x,
     y: v.y,
     tx: e.pointerType === "mouse" ? v.x : g.p.x,
