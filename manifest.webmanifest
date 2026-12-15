@@ -1,0 +1,15 @@
+{
+  "name": "Hyperion Defender",
+  "short_name": "Hyperion",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "theme_color": "#080d19",
+  "background_color": "#080d19",
+  "icons": [
+    { "src": "./icons/hyperion-192.png", "type": "image/png", "sizes": "192x192", "purpose": "any" },
+    { "src": "./icons/hyperion-512.png", "type": "image/png", "sizes": "512x512", "purpose": "any" },
+    { "src": "./icons/hyperion-maskable.png", "type": "image/png", "sizes": "512x512", "purpose": "maskable" }
+  ]
+}
